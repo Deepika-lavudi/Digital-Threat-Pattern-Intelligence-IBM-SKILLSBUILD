@@ -187,7 +187,7 @@ The interactive Power BI dashboard includes:
 | Subject Area | Cybercrime Data Analysis |
 | Study Period | 2019–2024 |
 | Data Source | NCRB / Government of India |
-| Dashboard Tool | IBM BOB / POWER BI |
+| Dashboard Tool | IBM BOB |
 | Dataset Organization | Microsoft Excel |
 | Analytical Assistance | IBM Bob |
 
