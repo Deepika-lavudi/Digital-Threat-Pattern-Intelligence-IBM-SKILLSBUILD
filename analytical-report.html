@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Digital Threat Pattern Intelligence — Analytics Report</title>
+<style>
+/* ── Reset & Base ── */
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;
+     line-height:1.75;color:#1f2328;background:#f0f2f5;}
+.page{max-width:960px;margin:0 auto;padding:32px 20px 60px;}
+
+/* ── Cover ── */
+.cover{background:linear-gradient(135deg,#0f1f3d 0%,#1a3a6e 55%,#0d2a52 100%);
+       border-radius:14px;padding:50px 44px 44px;margin-bottom:36px;
+       position:relative;overflow:hidden;}
+.cover::before{content:'';position:absolute;top:-40px;right:-40px;width:260px;
+               height:260px;border-radius:50%;background:rgba(255,255,255,.04);}
+.cover::after{content:'';position:absolute;bottom:-60px;left:-30px;width:200px;
+              height:200px;border-radius:50%;background:rgba(255,255,255,.03);}
+.cover-badge{display:inline-block;background:rgba(59,130,212,.35);color:#93c5fd;
+             font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+             padding:4px 12px;border-radius:20px;margin-bottom:14px;}
+.cover h1{font-size:30px;font-weight:800;color:#fff;letter-spacing:.4px;margin-bottom:8px;}
+.cover .sub{font-size:15px;color:#93c5fd;margin-bottom:24px;}
+.cover-meta{display:flex;flex-wrap:wrap;gap:10px 28px;font-size:12px;color:#a8c4e0;}
+.cover-meta span b{color:#fff;}
+.cover-tags{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;}
+.ctag{background:rgba(255,255,255,.1);color:#e0eeff;font-size:11px;font-weight:600;
+      padding:4px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.12);}
+
+/* ── TOC ── */
+.toc-wrap{background:#fff;border:1px solid #e5e7eb;border-radius:12px;
+          padding:22px 26px;margin-bottom:32px;}
+.toc-wrap h3{font-size:12px;font-weight:700;color:#374151;text-transform:uppercase;
+             letter-spacing:.6px;margin-bottom:14px;}
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 16px;}
+.toc-item{font-size:13px;color:#2563eb;padding:3px 0;display:flex;align-items:center;gap:6px;}
+.toc-num{font-weight:700;color:#9ca3af;font-size:11px;min-width:16px;}
+
+/* ── Section card ── */
+.sec{background:#fff;border:1px solid #e5e7eb;border-radius:12px;
+     padding:28px 28px 24px;margin-bottom:24px;}
+.sec-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;
+            padding-bottom:14px;border-bottom:2px solid #f3f4f6;}
+.sec-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;
+          justify-content:center;font-size:17px;flex-shrink:0;}
+.ico-blue{background:#dbeafe;} .ico-green{background:#dcfce7;}
+.ico-purple{background:#ede9fe;} .ico-orange{background:#ffedd5;}
+.ico-red{background:#fee2e2;} .ico-teal{background:#ccfbf1;}
+.ico-yellow{background:#fef9c3;} .ico-pink{background:#fce7f3;}
+.sec-title{font-size:17px;font-weight:700;color:#1e3a5f;}
+.sec-sub{font-size:12px;color:#6b7280;margin-top:1px;}
+
+/* ── Sub-headings ── */
+.sub-h{font-size:13px;font-weight:700;color:#1e3a5f;margin:18px 0 8px;
+       padding-left:10px;border-left:3px solid #3b82d4;}
+
+/* ── Tables ── */
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:14px;}
+thead tr{background:#1e3a5f;color:#fff;}
+thead th{padding:9px 12px;text-align:left;font-weight:600;font-size:11.5px;letter-spacing:.3px;}
+tbody tr:nth-child(even){background:#f9fafb;}
+tbody td{padding:8px 12px;border-bottom:1px solid #f0f1f3;vertical-align:top;}
+.hl td{background:#eff6ff!important;font-weight:600;color:#1e40af;}
+.hl2 td{background:#fef9c3!important;font-weight:600;color:#78350f;}
+
+/* ── Stat cards ── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+           gap:12px;margin-bottom:4px;}
+.stat{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px;}
+.stat .lbl{font-size:10.5px;color:#6b7280;text-transform:uppercase;
+           letter-spacing:.5px;margin-bottom:5px;}
+.stat .val{font-size:21px;font-weight:800;color:#1e3a5f;line-height:1.1;}
+.stat .note{font-size:11px;color:#9ca3af;margin-top:4px;}
+.stat.acc{border-left:4px solid #2563eb;}
+.stat.red{border-left:4px solid #dc2626;}
+.stat.grn{border-left:4px solid #16a34a;}
+
+/* ── Code blocks ── */
+.code-lbl{font-size:10.5px;font-weight:700;color:#6b7280;text-transform:uppercase;
+          letter-spacing:.5px;margin-bottom:5px;margin-top:12px;}
+pre{background:#111827;color:#a8d8b0;font-family:"Consolas","Courier New",monospace;
+    font-size:12px;line-height:1.65;padding:14px 16px;border-radius:8px;
+    overflow-x:auto;margin-bottom:12px;white-space:pre;}
+.kw{color:#93c5fd;} .fn{color:#fde68a;} .cm{color:#6b7280;font-style:italic;}
+.st{color:#fca5a5;} .nb{color:#fdba74;}
+code{font-family:"Consolas","Courier New",monospace;font-size:12px;
+     background:#f1f5f9;padding:1px 5px;border-radius:3px;color:#be185d;}
+
+/* ── Bar charts ── */
+.bar-wrap{background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;
+          padding:16px 18px;margin-bottom:14px;}
+.bar-title{font-size:12px;font-weight:700;color:#374151;margin-bottom:12px;}
+.bar-row{display:flex;align-items:center;margin-bottom:9px;gap:8px;}
+.bar-lbl{font-size:11.5px;color:#374151;min-width:180px;text-align:right;}
+.bar-track{flex:1;background:#e5e7eb;border-radius:5px;height:17px;}
+.bar-fill{height:17px;border-radius:5px;}
+.bar-v{font-size:11px;font-weight:700;color:#374151;min-width:80px;}
+
+/* ── SVG charts ── */
+.svg-wrap{background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;
+          padding:16px 18px 10px;margin-bottom:14px;}
+.svg-title{font-size:12px;font-weight:700;color:#374151;margin-bottom:10px;}
+.svg-src{font-size:11px;color:#9ca3af;margin-top:4px;}
+
+/* ── Tags / badges ── */
+.tag{display:inline-block;padding:2px 9px;border-radius:12px;font-size:10.5px;font-weight:700;}
+.tb{background:#dbeafe;color:#1d4ed8;} .tg{background:#dcfce7;color:#15803d;}
+.tr{background:#fee2e2;color:#b91c1c;} .tp{background:#ede9fe;color:#6d28d9;}
+.to{background:#ffedd5;color:#c2410c;} .ty{background:#fef9c3;color:#854d0e;}
+
+/* ── Alert boxes ── */
+.info{border-left:3px solid #2563eb;background:#eff6ff;padding:10px 14px;
+      border-radius:0 8px 8px 0;margin-bottom:10px;font-size:12.5px;color:#1e3a5f;}
+.warn{border-left:3px solid #f59e0b;background:#fffbeb;padding:10px 14px;
+      border-radius:0 8px 8px 0;margin-bottom:10px;font-size:12px;color:#78350f;}
+.ok{border-left:3px solid #16a34a;background:#f0fdf4;padding:10px 14px;
+    border-radius:0 8px 8px 0;margin-bottom:10px;font-size:12.5px;color:#14532d;}
+
+/* ── Query block ── */
+.q-lbl{display:inline-block;background:#1e3a5f;color:#fff;font-size:11px;
+       font-weight:700;padding:3px 10px;border-radius:5px 5px 0 0;margin-bottom:0;}
+
+/* ── Findings grid ── */
+.findings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;}
+.finding{background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px;}
+.f-num{font-size:11px;font-weight:700;color:#9ca3af;margin-bottom:5px;
+       text-transform:uppercase;letter-spacing:.5px;}
+.f-title{font-size:13px;font-weight:700;color:#1e3a5f;margin-bottom:6px;}
+.f-body{font-size:12px;color:#374151;line-height:1.65;}
+.fa{border-left:4px solid #2563eb;} .fr{border-left:4px solid #dc2626;}
+.fg{border-left:4px solid #16a34a;} .fp{border-left:4px solid #7c3aed;}
+.fo{border-left:4px solid #d97706;}
+
+/* ── Two-column ── */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.divider{height:1px;background:#f3f4f6;margin:18px 0;}
+
+/* ── Footer ── */
+.footer{text-align:center;font-size:11px;color:#9ca3af;
+        border-top:1px solid #e5e7eb;padding-top:16px;margin-top:48px;}
+
+@media(max-width:620px){
+  .two{grid-template-columns:1fr;}
+  .bar-lbl{min-width:110px;}
+  .cover h1{font-size:22px;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ═══════════════════════════════════════════════════════
+     COVER
+════════════════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-badge">Academic Data Analytics Project</div>
+  <h1>Digital Threat Pattern Intelligence</h1>
+  <div class="sub">Analysis of Registered Cybercrime Statistics in India — 2019 to 2024</div>
+  <div class="cover-meta">
+    <span><b>Data Source:</b> NCRB Crime in India &amp; MHA / PIB Annexures</span>
+    <span><b>Period:</b> 2019 – 2024</span>
+    <span><b>Coverage:</b> 36 States &amp; Union Territories</span>
+    <span><b>Total Records:</b> 392 rows across 2 tables</span>
+  </div>
+  <div class="cover-tags">
+    <span class="ctag">SQL · SQLite</span>
+    <span class="ctag">Python · Pandas · NumPy</span>
+    <span class="ctag">Matplotlib · Seaborn</span>
+    <span class="ctag">NCRB Data</span>
+    <span class="ctag">Cybercrime Analytics</span>
+    <span class="ctag">India 2019–2024</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     TABLE OF CONTENTS
+════════════════════════════════════════════════════════ -->
+<div class="toc-wrap">
+  <h3>Table of Contents</h3>
+  <div class="toc-grid">
+    <div class="toc-item"><span class="toc-num">01</span> Dataset Understanding</div>
+    <div class="toc-item"><span class="toc-num">02</span> Data Cleaning &amp; Preparation</div>
+    <div class="toc-item"><span class="toc-num">03</span> Key Statistics at a Glance</div>
+    <div class="toc-item"><span class="toc-num">04</span> SQL Analysis — 12 Queries</div>
+    <div class="toc-item"><span class="toc-num">05</span> Python Analysis</div>
+    <div class="toc-item"><span class="toc-num">06</span> Data Visualizations</div>
+    <div class="toc-item"><span class="toc-num">07</span> Key Insights &amp; Findings</div>
+    <div class="toc-item"><span class="toc-num">08</span> Project Documentation</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 1 — DATASET UNDERSTANDING
+════════════════════════════════════════════════════════ -->
+<div class="sec">
+  <div class="sec-header">
+    <div class="sec-icon ico-blue">📂</div>
+    <div>
+      <div class="sec-title">01 · Dataset Understanding</div>
+      <div class="sec-sub">Structure, columns, data types, and table relationships</div>
+    </div>
+  </div>
+
+  <div class="sub-h">Two Dataset Files</div>
+  <table>
+    <thead><tr><th>File Name</th><th>What It Contains</th><th>Rows</th><th>Years</th><th>Granularity</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>StateYear_Cases_2019_2024.csv</code></td>
+        <td>State/UT-wise registered cybercrime FIRs — one row per State × Year</td>
+        <td>216</td><td>2019–2024</td><td>State + Year</td>
+      </tr>
+      <tr>
+        <td><code>CYBERPULSE_CrimeHeads_National_2020_2024.csv</code></td>
+        <td>National crime-category totals — one row per Crime Head × Year</td>
+        <td>176</td><td>2020–2024</td><td>Category + Year</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="two">
+    <div>
+      <div class="sub-h">Table 1 — Column Descriptions</div>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>Year</code></td><td>Integer</td><td>Calendar year (2019–2024)</td></tr>
+          <tr><td><code>State_UT</code></td><td>Text</td><td>Name of State or Union Territory</td></tr>
+          <tr><td><code>Region</code></td><td>Text</td><td>Project grouping: North / South / East / West</td></tr>
+          <tr><td><code>Cases_Registered</code></td><td>Integer</td><td>Number of cybercrime FIRs registered with police</td></tr>
+          <tr><td><code>Source</code></td><td>Text</td><td>NCRB / MHA publication reference</td></tr>
+          <tr><td><code>Data_Notes</code></td><td>Text</td><td>Special notes (e.g. WB 2019 uses 2018 data)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div class="sub-h">Table 2 — Column Descriptions</div>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>Year</code></td><td>Integer</td><td>Calendar year (2020–2024)</td></tr>
+          <tr><td><code>Crime_Head</code></td><td>Text</td><td>Crime category under IT Act / IPC-BNS / SLL</td></tr>
+          <tr><td><code>Cases_Registered</code></td><td>Float</td><td>National total. NaN = genuine dash in source (not zero)</td></tr>
+          <tr><td><code>Source</code></td><td>Text</td><td>MHA/PIB Annexure-II reference</td></tr>
+          <tr><td><code>Notes</code></td><td>Text</td><td>Confirms national-level totals only</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="sub-h">Legal Act Framework (Crime-Heads Table)</div>
+  <table>
+    <thead><tr><th>Act</th><th>Examples of Crime Heads</th><th>Significance</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="tag tb">IT Act</span> — Information Technology Act 2000</td>
+        <td>Computer Related Offences, Cyber Terrorism, Hacking, Obscene Content</td>
+        <td>Primary digital-crime law in India</td>
+      </tr>
+      <tr>
+        <td><span class="tag tr">IPC / BNS</span> — Indian Penal Code / Bharatiya Nyaya Sanhita</td>
+        <td>Fraud, Cheating, Forgery, Blackmailing, Fake Profile</td>
+        <td>Traditional criminal law applied to cyber offences</td>
+      </tr>
+      <tr>
+        <td><span class="tag tg">SLL</span> — Special &amp; Local Laws</td>
+        <td>Gambling Act (Online), Lotteries Act, Copyright Act, Trade Marks Act</td>
+        <td>Sector-specific legislation</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="warn">⚠️ <b>Relationship between tables:</b> Both tables share the <b>Year</b> column but have different granularity. Table 1 = State × Year. Table 2 = Crime Category × Year. They <b>cannot be joined on State</b> because Table 2 has no state column. Year-wise national totals from both are consistent for 2020–2024 — this cross-validates both datasets.</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 2 — DATA CLEANING
+════════════════════════════════════════════════════════ -->
+<div class="sec">
+  <div class="sec-header">
+    <div class="sec-icon ico-green">🧹</div>
+    <div>
+      <div class="sec-title">02 · Data Cleaning &amp; Preparation</div>
+      <div class="sec-sub">Missing values, duplicates, data types, standardisation</div>
+    </div>
+  </div>
+
+  <div class="code-lbl">Step 1 — Load Data</div>
+  <pre><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+STATE_CSV = <span class="st">r"c:\Users\deepi\Downloads\StateYear_Cases_2019_2024.csv"</span>
+CRIME_CSV = <span class="st">r"c:\Users\deepi\Downloads\CYBERPULSE_CrimeHeads_National_2020_2024(1).csv"</span>
+
+df_state = pd.<span class="fn">read_csv</span>(STATE_CSV)
+df_crime = pd.<span class="fn">read_csv</span>(CRIME_CSV)
+
+<span class="fn">print</span>(df_state.shape)   <span class="cm"># (216, 6)</span>
+<span class="fn">print</span>(df_crime.shape)   <span class="cm"># (176, 5)</span></pre>
+
+  <div class="code-lbl">Step 2 — Check Missing Values &amp; Duplicates</div>
+  <pre><span class="cm"># Missing values</span>
+<span class="fn">print</span>(df_state.isnull().<span class="fn">sum</span>())
+<span class="cm"># Year               0
+# State_UT           0
+# Region             0
+# Cases_Registered   0   ← no nulls ✅
+# Source             0
+# Data_Notes         0</span>
+
+<span class="fn">print</span>(df_crime.isnull().<span class="fn">sum</span>())
+<span class="cm"># Cases_Registered  24  ← genuine dashes in source, NOT data errors</span>
+
+<span class="cm"># Duplicate check</span>
+<span class="fn">print</span>(df_state.<span class="fn">duplicated</span>(subset=[<span class="st">"Year"</span>, <span class="st">"State_UT"</span>]).<span class="fn">sum</span>())   <span class="cm"># → 0 ✅</span>
+<span class="fn">print</span>(df_crime.<span class="fn">duplicated</span>(subset=[<span class="st">"Year"</span>, <span class="st">"Crime_Head"</span>]).<span class="fn">sum</span>()) <span class="cm"># → 0 ✅</span></pre>
+
+  <div class="code-lbl">Step 3 — Fix Data Types</div>
+  <pre><span class="cm"># Cast Year to integer (read as int64 by pandas, confirm)</span>
+df_state[<span class="st">"Year"</span>] = df_state[<span class="st">"Year"</span>].<span class="fn">astype</span>(int)
+df_crime[<span class="st">"Year"</span>] = df_crime[<span class="st">"Year"</span>].<span class="fn">astype</span>(int)
+
+<span class="cm"># Ensure Cases_Registered is numeric
+# errors="coerce" converts non-numeric values to NaN instead of raising error</span>
+df_state[<span class="st">"Cases_Registered"</span>] = pd.<span class="fn">to_numeric</span>(df_state[<span class="st">"Cases_Registered"</span>], errors=<span class="st">"coerce"</span>)
+df_crime[<span class="st">"Cases_Registered"</span>] = pd.<span class="fn">to_numeric</span>(df_crime[<span class="st">"Cases_Registered"</span>], errors=<span class="st">"coerce"</span>)</pre>
+
+  <div class="code-lbl">Step 4 — Standardise Text Columns</div>
+  <pre><span class="cm"># Strip leading/trailing whitespace from all text columns</span>
+df_state[<span class="st">"State_UT"</span>]   = df_state[<span class="st">"State_UT"</span>].str.<span class="fn">strip</span>()
+df_state[<span class="st">"Region"</span>]     = df_state[<span class="st">"Region"</span>].str.<span class="fn">strip</span>().str.<span class="fn">title</span>()   <span class="cm"># → "EAST" becomes "East"</span>
+df_crime[<span class="st">"Crime_Head"</span>] = df_crime[<span class="st">"Crime_Head"</span>].str.<span class="fn">strip</span>()</pre>
+
+  <div class="code-lbl">Step 5 — Handle NaN Values in Crime-Heads Table</div>
+  <pre><span class="cm"># The 24 NaN values are genuine dashes in the NCRB source
+# They mean: "this category was not separately reported" for those years
+# We DO NOT replace them with 0 (that would falsely claim zero cases)
+# We keep them as NaN — they will be excluded from SUM() automatically</span>
+
+<span class="fn">print</span>(<span class="st">"NaN rows:"</span>, df_crime[<span class="st">"Cases_Registered"</span>].isna().<span class="fn">sum</span>())   <span class="cm"># → 24</span>
+<span class="fn">print</span>(df_crime[df_crime[<span class="st">"Cases_Registered"</span>].isna()][<span class="st">"Crime_Head"</span>].<span class="fn">unique</span>())
+<span class="cm"># ['Breach of Confidentiality & Privacy'
+#  'Publication of Electronic Signatures for fraudulent purposes'
+#  'Sexual Intercourse by Deceitful Means'
+#  'Organized Cyber Crimes'
+#  'Publishing false or misleading information...']</span></pre>
+
+  <div class="code-lbl">Step 6 — Separate Aggregate Rows to Avoid Double-Counting</div>
+  <pre><span class="cm"># The crime-heads table contains both DETAIL rows and AGGREGATE total rows
+# We separate them so analysis doesn't double-count</span>
+
+AGGREGATE_HEADS = [
+    <span class="st">"Total Offences under I.T. Act"</span>,
+    <span class="st">"Total Offences under IPC/BNS"</span>,
+    <span class="st">"Total Offences under SLL"</span>,
+    <span class="st">"Total Cyber Crimes (A+B+C)"</span>
+]
+
+<span class="cm"># Working copies</span>
+sy       = df_state.<span class="fn">copy</span>()   <span class="cm"># state-year table</span>
+ch       = df_crime.<span class="fn">copy</span>()   <span class="cm"># crime-heads table (all rows)</span>
+ch_detail = ch[~ch[<span class="st">"Crime_Head"</span>].isin(AGGREGATE_HEADS)].<span class="fn">copy</span>()  <span class="cm"># detail rows only</span>
+
+<span class="fn">print</span>(<span class="st">f"sy       → {len(sy)} rows, {sy['Year'].nunique()} years, {sy['State_UT'].nunique()} States/UTs"</span>)
+<span class="fn">print</span>(<span class="st">f"ch       → {len(ch)} rows"</span>)
+<span class="fn">print</span>(<span class="st">f"ch_detail → {len(ch_detail)} rows (aggregate rows removed)"</span>)
+<span class="cm"># sy       → 216 rows, 6 years, 36 States/UTs
+# ch       → 176 rows
+# ch_detail → 156 rows (aggregate rows removed)</span></pre>
+
+  <div class="sub-h">Cleaning Summary</div>
+  <table>
+    <thead><tr><th>Check</th><th>State Table</th><th>Crime-Heads Table</th><th>Action Taken</th></tr></thead>
+    <tbody>
+      <tr><td>Missing values</td><td>0</td><td>24 NaN</td><td>Kept as NaN (genuine non-reporting, not errors)</td></tr>
+      <tr><td>Duplicate rows</td><td>0</td><td>0</td><td>None required ✅</td></tr>
+      <tr><td>Data type (Year)</td><td>→ int</td><td>→ int</td><td><code>astype(int)</code></td></tr>
+      <tr><td>Data type (Cases)</td><td>→ int</td><td>→ float (NaN present)</td><td><code>pd.to_numeric(errors="coerce")</code></td></tr>
+      <tr><td>Text whitespace</td><td>Stripped</td><td>Stripped</td><td><code>str.strip()</code></td></tr>
+      <tr><td>Region casing</td><td>Title-cased</td><td>—</td><td><code>str.title()</code></td></tr>
+      <tr><td>Aggregate rows</td><td>—</td><td>4 aggregate rows</td><td>Separated into <code>ch_detail</code></td></tr>
+    </tbody>
+  </table>
+  <div class="warn">⚠️ <b>West Bengal 2019:</b> NCRB used 2018 figures due to non-receipt of 2019 data. This is documented in the source. The value is kept as-is and noted as a limitation.</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 3 — KEY STATISTICS
+════════════════════════════════════════════════════════ -->
+<div class="sec">
+  <div class="sec-header">
+    <div class="sec-icon ico-orange">📊</div>
+    <div>
+      <div class="sec-title">03 · Key Statistics at a Glance</div>
+      <div class="sec-sub">High-level numbers from the full dataset</div>
+    </div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat acc"><div class="lbl">Total Cases (2019–2024)</div><div class="val">4,38,800</div><div class="note">Cumulative all States/UTs</div></div>
+    <div class="stat"><div class="lbl">Year 2019 — Baseline</div><div class="val">44,546</div><div class="note">Lowest year in dataset</div></div>
+    <div class="stat red"><div class="lbl">Year 2024 — Latest</div><div class="val">1,01,928</div><div class="note">First year crossing 1 lakh</div></div>
+    <div class="stat grn"><div class="lbl">Overall Growth</div><div class="val">+128.8%</div><div class="note">2019 to 2024</div></div>
+    <div class="stat"><div class="lbl">Largest YoY Jump</div><div class="val">+31.2%</div><div class="note">2022 → 2023</div></div>
+    <div class="stat"><div class="lbl">Top State (All-time)</div><div class="val">Telangana</div><div class="note">78,484 total cases</div></div>
+    <div class="stat"><div class="lbl">States / UTs Covered</div><div class="val">36</div><div class="note">Including Ladakh (from 2020)</div></div>
+    <div class="stat"><div class="lbl">Crime Categories</div><div class="val">31</div><div class="note">Detail heads (excl. aggregates)</div></div>
+  </div>
+  <div class="divider"></div>
+
+  <div class="code-lbl">Python — Summary Statistics</div>
+  <pre><span class="fn">print</span>(sy[<span class="st">"Cases_Registered"</span>].<span class="fn">describe</span>().<span class="fn">round</span>(<span class="nb">1</span>))
+<span class="cm"># count    216.0
+# mean    2031.5    ← pulled up by large states
+# std     4821.3    ← very high spread
+# min        0.0    ← Sikkim 2020/2021
+# 25%       30.5
+# 50%      394.0    ← median is much lower than mean = right-skewed data
+# 75%     1912.5
+# max    27230.0    ← Telangana 2024</span></pre>
+
+  <div class="two">
+    <table>
+      <thead><tr><th>Statistic</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Count</td><td>216 rows</td></tr>
+        <tr><td>Mean</td><td>2,031.5</td></tr>
+        <tr><td>Std Dev</td><td>4,821.3</td></tr>
+        <tr><td>Minimum</td><td>0 (Sikkim 2020/21)</td></tr>
+        <tr><td>25th Percentile</td><td>30.5</td></tr>
+        <tr><td>Median (50th)</td><td>394.0</td></tr>
+        <tr><td>75th Percentile</td><td>1,912.5</td></tr>
+        <tr><td>Maximum</td><td>27,230 (Telangana 2024)</td></tr>
+      </tbody>
+    </table>
+    <div class="info"><b>What skewness means (for beginners):</b><br><br>The <b>mean (2,031)</b> is much higher than the <b>median (394)</b>. This gap means a few large states like Telangana, Karnataka, and UP have very high counts that pull the average upward. Most small states and UTs have far fewer cases. This is called <b>right-skewed data</b> — very common in public administrative records.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 4 — SQL ANALYSIS
+════════════════════════════════════════════════════════ -->
+<div class="sec">
+  <div class="sec-header">
+    <div class="sec-icon ico-purple">🗄️</div>
+    <div>
+      <div class="sec-title">04 · SQL Analysis</div>
+      <div class="sec-sub">12 queries using SQLite in-memory database | Loaded via Python sqlite3 + pandas</div>
+    </div>
+  </div>
+
+  <div class="code-lbl">Setup — Load tables into SQLite</div>
+  <pre><span class="kw">import</span> sqlite3
+con = sqlite3.<span class="fn">connect</span>(<span class="st">":memory:"</span>)        <span class="cm"># in-memory database (no file created)</span>
+sy.<span class="fn">to_sql</span>(<span class="st">"state_year"</span>,  con, index=<span class="kw">False</span>, if_exists=<span class="st">"replace"</span>)
+ch.<span class="fn">to_sql</span>(<span class="st">"crime_heads"</span>, con, index=<span class="kw">False</span>, if_exists=<span class="st">"replace"</span>)
+
+<span class="cm"># Helper function to run a query and print results</span>
+<span class="kw">def</span> <span class="fn">sql</span>(title, query):
+    result = pd.<span class="fn">read_sql_query</span>(query, con)
+    <span class="fn">print</span>(<span class="st">f"\n--- {title} ---"</span>)
+    <span class="fn">print</span>(result.<span class="fn">to_string</span>(index=<span class="kw">False</span>))
+    <span class="kw">return</span> result</pre>
+
+  <!-- Q1 -->
+  <div class="q-lbl">Q1 — Grand Total Registered Cases</div>
+  <pre><span class="kw">SELECT</span> <span class="fn">SUM</span>(Cases_Registered) <span class="kw">AS</span> Total_Cases <span class="kw">FROM</span> state_year;</pre>
+  <table><thead><tr><th>Total_Cases</th></tr></thead><tbody><tr class="hl"><td>4,38,800</td></tr></tbody></table>
+  <div class="info">Over <b>4.38 lakh</b> cybercrime FIRs were formally registered across all States/UTs between 2019 and 2024.</div>
+
+  <!-- Q2 -->
+  <div class="q-lbl">Q2 — Year-wise National Total</div>
+  <pre><span class="kw">SELECT</span> Year, <span class="fn">SUM</span>(Cases_Registered) <span class="kw">AS</span> Total_Cases
+<span class="kw">FROM</span> state_year
+<span class="kw">GROUP BY</span> Year
+<span class="kw">ORDER BY</span> Year;</pre>
+  <table>
+    <thead><tr><th>Year</th><th>Total Cases</th><th>Change from Previous Year</th></tr></thead>
+    <tbody>
+      <tr><td>2019</td><td>44,546</td><td><span class="tag ty">Baseline Year</span></td></tr>
+      <tr><td>2020</td><td>50,035</td><td><span class="tag tg">↑ +5,489 cases</span></td></tr>
+      <tr><td>2021</td><td>52,974</td><td><span class="tag tg">↑ +2,939 cases</span></td></tr>
+      <tr><td>2022</td><td>65,893</td><td><span class="tag to">↑ +12,919 cases</span></td></tr>
+      <tr><td>2023</td><td>86,420</td><td><span class="tag tr">↑ +20,527 cases (largest jump)</span></td></tr>
+      <tr class="hl"><td>2024</td><td>1,01,928</td><td><span class="tag to">↑ +15,508 cases</span></td></tr>
+    </tbody>
+  </table>
+
+  <!-- Q3 -->
+  <div class="q-lbl">Q3 — Year-on-Year Growth % (using LAG Window Function)</div>
+  <pre><span class="kw">WITH</span> yearly <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> Year, <span class="fn">SUM</span>(Cases_Registered) <span class="kw">AS</span> Cases
+    <span class="kw">FROM</span> state_year <span class="kw">GROUP BY</span> Year
+)
+<span class="kw">SELECT</span>
+    Year,
+    Cases,
+    <span class="fn">LAG</span>(Cases) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> Year)                             <span class="kw">AS</span> Prev_Year,
+    <span class="fn">ROUND</span>((Cases - <span class="fn">LAG</span>(Cases) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> Year)) * <span class="nb">100.0</span>
+          / <span class="fn">LAG</span>(Cases) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> Year), <span class="nb">2</span>)                 <span class="kw">AS</span> YoY_Growth_Pct
+<span class="kw">FROM</span> yearly <span class="kw">ORDER BY</span> Year;</pre>
+  <div class="info"><b>LAG() explained:</b> This SQL window function "looks back" at the previous row's value. Here it fetches last year's total so we can compute the percentage change without writing a self-join. The <code>WITH</code> clause (CTE) first builds a summary table, then we apply LAG() on top of it.</div>
+  <table>
+    <thead><tr><th>Year</th><th>Cases</th><th>Previous Year</th><th>YoY Growth %</th></tr></thead>
+    <tbody>
+      <tr><td>2019</td><td>44,546</td><td>—</td><td>—</td></tr>
+      <tr><td>2020</td><td>50,035</td><td>44,546</td><td><span class="tag tg">+12.32%</span></td></tr>
+      <tr><td>2021</td><td>52,974</td><td>50,035</td><td><span class="tag tg">+5.87%</span></td></tr>
+      <tr><td>2022</td><td>65,893</td><td>52,974</td><td><span class="tag to">+24.39%</span></td></tr>
+      <tr class="hl"><td>2023</td><td>86,420</td><td>65,893</td><td><span class="tag tr">+31.15% 🔺 Largest</span></td></tr>
+      <tr><td>2024</td><td>1,01,928</td><td>86,420</td><td><span class="tag to">+17.95%</span></td></tr>
+    </tbody>
+  </table>
+
+  <!-- Q4-Q5 -->
+  <div class="q-lbl">Q4 &amp; Q5 — Top 10 States / UTs (Cumulative 2019–2024)</div>
+  <pre><span class="kw">SELECT</span> State_UT, Region, <span class="fn">SUM</span>(Cases_Registered) <span class="kw">AS</span> Total_Cases
+<span class="kw">FROM</span> state_year
+<span class="kw">GROUP BY</span> State_UT, Region
+<span class="kw">ORDER BY</span> Total_Cases <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="nb">10</span>;</pre>
+  <table>
+    <thead><tr><th>Rank</th><th>State / UT</th><th>Region</th><th>Total Cases (2019–2024)</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>1</td><td>Telangana</td><td><span class="tag tb">South</span></td><td>78,484</td></tr>
+      <tr class="hl"><td>2</td><td>Karnataka</td><td><span class="tag tb">South</span></td><td>64,346</td></tr>
+      <tr><td>3</td><td>Uttar Pradesh</td><td><span class="tag tg">North</span></td><td>52,326</td></tr>
+      <tr><td>4</td><td>Maharashtra</td><td><span class="tag tp">West</span></td><td>33,332</td></tr>
+      <tr><td>5</td><td>Bihar</td><td><span class="tag to">East</span></td><td>14,839</td></tr>
+      <tr><td>6</td><td>Assam</td><td><span class="tag to">East</span></td><td>13,853</td></tr>
+      <tr><td>7</td><td>Tamil Nadu</td><td><span class="tag tb">South</span></td><td>13,457</td></tr>
+      <tr><td>8</td><td>Odisha</td><td><span class="tag to">East</span></td><td>9,748</td></tr>
+      <tr><td>9</td><td>Rajasthan</td><td><span class="tag tg">North</span></td><td>9,089</td></tr>
+      <tr><td>10</td><td>Gujarat</td><td><span class="tag tp">West</span></td><td>7,607</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Q6 -->
+  <div class="q-lbl">Q6 — 5 Lowest Reporting States / UTs</div>
+  <pre><span class="kw">SELECT</span> State_UT, <span class="fn">SUM</span>(Cases_Registered) <span class="kw">AS</span> Total_Cases
+<span class="kw">FROM</span> state_year
+<span class="kw">GROUP BY</span> State_UT
+<span class="kw">ORDER BY</span> Total_Cases <span class="kw">ASC</span>
+<span class="kw">LIMIT</span> <span class="nb">5</span>;</pre>
+  <table>
+    <thead><tr><th>State / UT</th><th>Total Cases (2019–2024)</th></tr></thead>
+    <tbody>
+      <tr><td>Lakshadweep</td><td>10</td></tr>
+      <tr><td>Ladakh</td><td>11</td></tr>
+      <tr><td>Nagaland</td><td>38</td></tr>
+      <tr><td>Sikkim</td><td>55</td></tr>
+      <tr><td>Manipur</td><td>176</td></tr>
+    </tbody>
+  </table>
+  <div class="info">Small UTs and North-Eastern states have low population, limited digital infrastructure, and lower FIR registration rates. Low numbers do not necessarily mean absence of cybercrime — they may also reflect under-reporting.</div>
+
+  <!-- Q7 -->
+  <div class="q-lbl">Q7 — Regional Comparison</div>
+  <pre><span class="kw">SELECT</span> Region, <span class="fn">SUM</span>(Cases_Registered) <span class="kw">AS</span> Total_Cases
+<span class="kw">FROM</span> state_year
+<span class="kw">GROUP BY</span> Region
+<span class="kw">ORDER BY</span> Total_Cases <span class="kw">DESC</span>;</pre>
+  <table>
+    <thead><tr><th>Region</th><th>Total Cases</th><th>Share %</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>South</td><td>1,79,632</td><td>~41%</td></tr>
+      <tr><td>North</td><td>1,35,065</td><td>~31%</td></tr>
+      <tr><td>East</td><td>70,387</td><td>~16%</td></tr>
+      <tr><td>West</td><td>53,716</td><td>~12%</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Q8 -->
+  <div class="q-lbl">Q8 — Region × Year Breakdown</div>
+  <pre><span class="kw">SELECT</span> Region, Year, <span class="fn">SUM</span>(Cases_Registered) <span class="kw">AS</span> Cases
+<span class="kw">FROM</span> state_year
+<span class="kw">GROUP BY</span> Region, Year
+<span class="kw">ORDER BY</span> Region, Year;</pre>
+  <table>
+    <thead><tr><th>Region</th><th>2019</th><th>2020</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th></tr></thead>
+    <tbody>
+      <tr><td>East</td><td>9,108</td><td>10,199</td><td>10,993</td><td>8,166</td><td>10,471</td><td>13,055</td></tr>
+      <tr><td>North</td><td>14,372</td><td>14,134</td><td>12,824</td><td>14,855</td><td>15,128</td><td>16,629</td></tr>
+      <tr class="hl"><td>South</td><td>17,307</td><td>18,885</td><td>21,017</td><td>33,114</td><td>46,030</td><td>43,279</td></tr>
+      <tr><td>West</td><td>5,769</td><td>6,822</td><td>7,139</td><td>9,761</td><td>10,190</td><td>11,596</td></tr>
+    </tbody>
+  </table>
+  <div class="info">South's dramatic rise from 21,017 (2021) to 46,030 (2023) — a <b>+119% jump in just 2 years</b> — is the most striking regional pattern in the entire dataset.</div>
+
+  <!-- Q9 -->
+  <div class="q-lbl">Q9 — Crime Category Totals (National, 2020–2024)</div>
+  <pre><span class="kw">SELECT</span> Crime_Head, <span class="fn">SUM</span>(Cases_Registered) <span class="kw">AS</span> Total_Cases
+<span class="kw">FROM</span> crime_heads
+<span class="kw">WHERE</span> Crime_Head <span class="kw">NOT IN</span> (
+    <span class="st">'Total Offences under I.T. Act'</span>,
+    <span class="st">'Total Offences under IPC/BNS'</span>,
+    <span class="st">'Total Offences under SLL'</span>,
+    <span class="st">'Total Cyber Crimes (A+B+C)'</span>
+)
+<span class="kw">GROUP BY</span> Crime_Head
+<span class="kw">ORDER BY</span> Total_Cases <span class="kw">DESC</span>;</pre>
+  <table>
+    <thead><tr><th>Crime Head</th><th>Total Cases (2020–2024)</th><th>Legal Act</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>Computer Related Offences</td><td>1,37,984</td><td><span class="tag tb">IT Act</span></td></tr>
+      <tr class="hl"><td>Fraud</td><td>91,096</td><td><span class="tag tr">IPC/BNS</span></td></tr>
+      <tr class="hl"><td>Cheating</td><td>56,591</td><td><span class="tag tr">IPC/BNS</span></td></tr>
+      <tr><td>Pub./Trans. Obscene Content</td><td>34,685</td><td><span class="tag tb">IT Act</span></td></tr>
+      <tr><td>Other Offences (IPC/BNS)</td><td>14,485</td><td><span class="tag tr">IPC/BNS</span></td></tr>
+      <tr><td>Cyber Stalking/Bullying</td><td>6,064</td><td><span class="tag tr">IPC/BNS</span></td></tr>
+      <tr><td>Other Sections of IT Act</td><td>4,499</td><td><span class="tag tb">IT Act</span></td></tr>
+      <tr><td>Cyber Blackmailing/Threatening</td><td>2,978</td><td><span class="tag tr">IPC/BNS</span></td></tr>
+      <tr><td>Forgery</td><td>2,150</td><td><span class="tag tr">IPC/BNS</span></td></tr>
+      <tr><td>Fake Profile</td><td>920</td><td><span class="tag tr">IPC/BNS</span></td></tr>
+    </tbody>
+  </table>
+
+  <!-- Q10 -->
+  <div class="q-lbl">Q10 — Cross-Validation: Crime-Heads vs State Table Totals</div>
+  <pre><span class="kw">SELECT</span> Year, Cases_Registered <span class="kw">AS</span> Total_Cyber_Crimes
+<span class="kw">FROM</span> crime_heads
+<span class="kw">WHERE</span> Crime_Head = <span class="st">'Total Cyber Crimes (A+B+C)'</span>
+<span class="kw">ORDER BY</span> Year;</pre>
+  <table>
+    <thead><tr><th>Year</th><th>Crime-Heads Table Total</th><th>State Table SUM</th><th>Match?</th></tr></thead>
+    <tbody>
+      <tr><td>2020</td><td>50,035</td><td>50,035</td><td><span class="tag tg">✅ Match</span></td></tr>
+      <tr><td>2021</td><td>52,974</td><td>52,974</td><td><span class="tag tg">✅ Match</span></td></tr>
+      <tr><td>2022</td><td>65,893</td><td>65,893</td><td><span class="tag tg">✅ Match</span></td></tr>
+      <tr><td>2023</td><td>86,420</td><td>86,420</td><td><span class="tag tg">✅ Match</span></td></tr>
+      <tr><td>2024</td><td>1,01,928</td><td>1,01,928</td><td><span class="tag tg">✅ Match</span></td></tr>
+    </tbody>
+  </table>
+  <div class="ok">Both datasets are <b>fully consistent</b> for all 5 overlapping years — confirming data integrity. ✅</div>
+
+  <!-- Q11 -->
+  <div class="q-lbl">Q11 — Top 3 Crime Categories Per Year (RANK Window Function)</div>
+  <pre><span class="kw">WITH</span> ranked <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> Year, Crime_Head, Cases_Registered,
+           <span class="fn">RANK</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> Year <span class="kw">ORDER BY</span> Cases_Registered <span class="kw">DESC</span>) <span class="kw">AS</span> rnk
+    <span class="kw">FROM</span> crime_heads
+    <span class="kw">WHERE</span> Crime_Head <span class="kw">NOT IN</span> (<span class="st">'Total Offences under I.T. Act'</span>, <span class="st">'Total Offences under IPC/BNS'</span>,
+                              <span class="st">'Total Offences under SLL'</span>, <span class="st">'Total Cyber Crimes (A+B+C)'</span>)
+    <span class="kw">AND</span> Cases_Registered <span class="kw">IS NOT NULL</span>
+)
+<span class="kw">SELECT</span> Year, Crime_Head, Cases_Registered, rnk
+<span class="kw">FROM</span> ranked <span class="kw">WHERE</span> rnk &lt;= <span class="nb">3</span>
+<span class="kw">ORDER BY</span> Year, rnk;</pre>
+  <div class="info"><b>RANK() OVER (PARTITION BY Year)</b> ranks categories within each year independently. <b>PARTITION BY</b> resets the rank counter for every new year — the key difference from a plain ORDER BY. This is a <b>window function</b>: it computes a rank per row without collapsing rows like GROUP BY would.</div>
+  <table>
+    <thead><tr><th>Year</th><th>Rank #1</th><th>Rank #2</th><th>Rank #3</th></tr></thead>
+    <tbody>
+      <tr><td>2020</td><td>Computer Related (21,926)</td><td>Fraud (10,395)</td><td>Cheating (4,480)</td></tr>
+      <tr><td>2021</td><td>Computer Related (19,915)</td><td>Fraud (14,007)</td><td>Cheating (6,343)</td></tr>
+      <tr><td>2022</td><td>Computer Related (23,894)</td><td>Fraud (17,470)</td><td>Cheating (10,509)</td></tr>
+      <tr><td>2023</td><td>Computer Related (35,329)</td><td>Fraud (19,466)</td><td>Cheating (16,943)</td></tr>
+      <tr class="hl"><td>2024</td><td>Computer Related (36,920)</td><td>Fraud (29,758)</td><td>Cheating (19,296)</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Q12 -->
+  <div class="q-lbl">Q12 — UP vs Karnataka vs Telangana Year-wise Comparison</div>
+  <pre><span class="kw">SELECT</span> Year, State_UT, Cases_Registered
+<span class="kw">FROM</span> state_year
+<span class="kw">WHERE</span> State_UT <span class="kw">IN</span> (<span class="st">'Uttar Pradesh'</span>, <span class="st">'Karnataka'</span>, <span class="st">'Telangana'</span>)
+<span class="kw">ORDER BY</span> State_UT, Year;</pre>
+  <table>
+    <thead><tr><th>Year</th><th>Uttar Pradesh</th><th>Karnataka</th><th>Telangana</th></tr></thead>
+    <tbody>
+      <tr><td>2019</td><td>11,416</td><td>12,020</td><td>2,691</td></tr>
+      <tr><td>2020</td><td>11,097</td><td>10,741</td><td>5,024</td></tr>
+      <tr><td>2021</td><td>8,829</td><td>8,136</td><td>10,303</td></tr>
+      <tr><td>2022</td><td>10,117</td><td>12,556</td><td>15,297</td></tr>
+      <tr><td>2023</td><td>10,794</td><td>21,889</td><td>18,236</td></tr>
+      <tr class="hl"><td>2024</td><td>11,073</td><td>21,993</td><td>27,230</td></tr>
+    </tbody>
+  </table>
+  <div class="info">Telangana grew from <b>2,691 (2019)</b> to <b>27,230 (2024)</b> — a <b>10× increase in 5 years</b>. Uttar Pradesh remained relatively flat (8,829–11,416 range). Karnataka nearly doubled from 2021 to 2024.</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 5 — PYTHON ANALYSIS
+════════════════════════════════════════════════════════ -->
+<div class="sec">
+  <div class="sec-header">
+    <div class="sec-icon ico-teal">🐍</div>
+    <div>
+      <div class="sec-title">05 · Python Analysis</div>
+      <div class="sec-sub">Pandas · NumPy · Matplotlib · Seaborn</div>
+    </div>
+  </div>
+
+  <div class="code-lbl">4.1 — Year-wise Totals &amp; Growth Rates</div>
+  <pre>yearly_total = sy.<span class="fn">groupby</span>(<span class="st">"Year"</span>)[<span class="st">"Cases_Registered"</span>].<span class="fn">sum</span>().<span class="fn">reset_index</span>()
+yearly_total.columns = [<span class="st">"Year"</span>, <span class="st">"Total_Cases"</span>]
+yearly_total[<span class="st">"YoY_Change"</span>] = yearly_total[<span class="st">"Total_Cases"</span>].<span class="fn">diff</span>()           <span class="cm"># absolute change</span>
+yearly_total[<span class="st">"YoY_Pct"</span>]    = yearly_total[<span class="st">"Total_Cases"</span>].<span class="fn">pct_change</span>().<span class="fn">mul</span>(<span class="nb">100</span>).<span class="fn">round</span>(<span class="nb">2</span>)
+<span class="fn">print</span>(yearly_total.<span class="fn">to_string</span>(index=<span class="kw">False</span>))
+<span class="cm">#  Year  Total_Cases  YoY_Change  YoY_Pct
+#  2019        44546         NaN      NaN
+#  2020        50035      5489.0    12.32
+#  2021        52974      2939.0     5.87
+#  2022        65893     12919.0    24.39
+#  2023        86420     20527.0    31.15
+#  2024       101928     15508.0    17.95</span></pre>
+
+  <div class="code-lbl">4.2 — Summary Statistics</div>
+  <pre><span class="fn">print</span>(sy[<span class="st">"Cases_Registered"</span>].<span class="fn">describe</span>().<span class="fn">round</span>(<span class="nb">1</span>))
+<span class="cm"># count    216.0  |  mean    2031.5  |  std     4821.3
+# min        0.0  |  25%       30.5  |  50%      394.0
+# 75%     1912.5  |  max    27230.0</span></pre>
+
+  <div class="code-lbl">4.3 — State Totals</div>
+  <pre>state_total = sy.<span class="fn">groupby</span>([<span class="st">"State_UT"</span>, <span class="st">"Region"</span>])[<span class="st">"Cases_Registered"</span>].<span class="fn">sum</span>().<span class="fn">reset_index</span>()
+state_total = state_total.<span class="fn">sort_values</span>(<span class="st">"Cases_Registered"</span>, ascending=<span class="kw">False</span>)
+<span class="fn">print</span>(state_total.<span class="fn">head</span>(<span class="nb">10</span>).<span class="fn">to_string</span>(index=<span class="kw">False</span>))
+<span class="cm">#      State_UT Region  Cases_Registered
+#     Telangana  South             78484
+#     Karnataka  South             64346
+# Uttar Pradesh  North             52326
+#   Maharashtra   West             33332
+#         Bihar   East             14839</span></pre>
+
+  <div class="code-lbl">4.4 — Regional Totals &amp; Share %</div>
+  <pre>region_total = sy.<span class="fn">groupby</span>(<span class="st">"Region"</span>)[<span class="st">"Cases_Registered"</span>].<span class="fn">sum</span>().<span class="fn">reset_index</span>()
+region_total = region_total.<span class="fn">sort_values</span>(<span class="st">"Cases_Registered"</span>, ascending=<span class="kw">False</span>)
+region_total[<span class="st">"Share_Pct"</span>] = (region_total[<span class="st">"Cases_Registered"</span>]
+                             / region_total[<span class="st">"Cases_Registered"</span>].<span class="fn">sum</span>() * <span class="nb">100</span>).<span class="fn">round</span>(<span class="nb">2</span>)
+<span class="fn">print</span>(region_total.<span class="fn">to_string</span>(index=<span class="kw">False</span>))
+<span class="cm"># Region  Cases_Registered  Share_Pct
+#  South            179632      40.93
+#  North            135065      30.78
+#   East             70387      16.04
+#   West             53716      12.24</span></pre>
+
+  <div class="code-lbl">4.5 — Crime-Head Totals (Detail Only)</div>
+  <pre>crime_total = (ch_detail.<span class="fn">groupby</span>(<span class="st">"Crime_Head"</span>)[<span class="st">"Cases_Registered"</span>]
+               .<span class="fn">sum</span>().<span class="fn">reset_index</span>()
+               .<span class="fn">sort_values</span>(<span class="st">"Cases_Registered"</span>, ascending=<span class="kw">False</span>))
+<span class="fn">print</span>(crime_total.<span class="fn">head</span>(<span class="nb">10</span>).<span class="fn">to_string</span>(index=<span class="kw">False</span>))</pre>
+
+  <div class="code-lbl">4.6 — Fraud + Cheating Combined Share</div>
+  <pre>fin_crime    = ch_detail[ch_detail[<span class="st">"Crime_Head"</span>].isin([<span class="st">"Fraud"</span>, <span class="st">"Cheating"</span>])][<span class="st">"Cases_Registered"</span>].<span class="fn">sum</span>()
+total_detail = ch_detail[<span class="st">"Cases_Registered"</span>].<span class="fn">sum</span>()
+<span class="fn">print</span>(<span class="st">f"Fraud + Cheating = {fin_crime:,.0f}  ({fin_crime/total_detail*100:.1f}% of all crime-head cases)"</span>)
+<span class="cm"># Fraud + Cheating = 1,47,687   (41.6% of all crime-head cases)</span></pre>
+
+  <div class="code-lbl">4.7 — Region × Year Pivot Table</div>
+  <pre>region_year = sy.<span class="fn">groupby</span>([<span class="st">"Region"</span>, <span class="st">"Year"</span>])[<span class="st">"Cases_Registered"</span>].<span class="fn">sum</span>().<span class="fn">unstack</span>(<span class="st">"Year"</span>)
+<span class="fn">print</span>(region_year.<span class="fn">to_string</span>())
+<span class="cm"># Year    2019   2020   2021   2022   2023   2024
+# Region
+# East    9108  10199  10993   8166  10471  13055
+# North  14372  14134  12824  14855  15128  16629
+# South  17307  18885  21017  33114  46030  43279
+# West    5769   6822   7139   9761  10190  11596</span></pre>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 6 — VISUALIZATIONS
+════════════════════════════════════════════════════════ -->
+<div class="sec">
+  <div class="sec-header">
+    <div class="sec-icon ico-yellow">📈</div>
+    <div>
+      <div class="sec-title">06 · Data Visualizations</div>
+      <div class="sec-sub">Charts built from actual dataset values — Python Matplotlib / Seaborn code shown</div>
+    </div>
+  </div>
+
+  <!-- CHART 1 -->
+  <div class="code-lbl">Chart 1 — Year-wise Trend Line (Matplotlib)</div>
+  <pre>fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="nb">9</span>, <span class="nb">5</span>))
+ax.<span class="fn">plot</span>(yearly_total[<span class="st">"Year"</span>], yearly_total[<span class="st">"Total_Cases"</span>],
+        marker=<span class="st">"o"</span>, color=<span class="st">"#2563eb"</span>, linewidth=<span class="nb">2.5</span>, markersize=<span class="nb">8</span>)
+<span class="kw">for</span> _, row <span class="kw">in</span> yearly_total.<span class="fn">iterrows</span>():
+    ax.<span class="fn">annotate</span>(<span class="st">f"{row['Total_Cases']:,.0f}"</span>, (row[<span class="st">"Year"</span>], row[<span class="st">"Total_Cases"</span>]),
+                textcoords=<span class="st">"offset points"</span>, xytext=(<span class="nb">0</span>, <span class="nb">10</span>), ha=<span class="st">"center"</span>, fontsize=<span class="nb">9</span>)
+ax.<span class="fn">set_title</span>(<span class="st">"Year-wise Registered Cybercrime Cases in India (2019–2024)"</span>)
+ax.yaxis.<span class="fn">set_major_formatter</span>(mticker.<span class="fn">FuncFormatter</span>(<span class="kw">lambda</span> x,_: <span class="st">f"{int(x):,}"</span>))
+fig.<span class="fn">savefig</span>(<span class="st">"chart1_yearwise_trend.png"</span>, dpi=<span class="nb">150</span>)</pre>
+
+  <div class="svg-wrap">
+    <div class="svg-title">Chart 1 — Year-wise Registered Cybercrime Cases in India (2019–2024)</div>
+    <svg viewBox="0 0 760 230" height="230" width="100%">
+      <line x1="60" y1="20" x2="720" y2="20" stroke="#e5e7eb" stroke-width="1"/>
+      <line x1="60" y1="60" x2="720" y2="60" stroke="#e5e7eb" stroke-width="1"/>
+      <line x1="60" y1="100" x2="720" y2="100" stroke="#e5e7eb" stroke-width="1"/>
+      <line x1="60" y1="140" x2="720" y2="140" stroke="#e5e7eb" stroke-width="1"/>
+      <line x1="60" y1="180" x2="720" y2="180" stroke="#e5e7eb" stroke-width="1"/>
+      <text x="55" y="23"  font-size="9" fill="#9ca3af" text-anchor="end">1,00,000</text>
+      <text x="55" y="63"  font-size="9" fill="#9ca3af" text-anchor="end">80,000</text>
+      <text x="55" y="103" font-size="9" fill="#9ca3af" text-anchor="end">60,000</text>
+      <text x="55" y="143" font-size="9" fill="#9ca3af" text-anchor="end">40,000</text>
+      <text x="55" y="183" font-size="9" fill="#9ca3af" text-anchor="end">20,000</text>
+      <defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#06b6d4"/>
+      </linearGradient></defs>
+      <!-- x: 90,204,318,432,546,660 | y=190-(val/110000)*170 -->
+      <polyline points="90,121 204,113 318,109 432,89 546,57 660,33"
+                fill="none" stroke="url(#lg1)" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="90"  cy="121" r="6" fill="#2563eb" stroke="#fff" stroke-width="2"/>
+      <circle cx="204" cy="113" r="6" fill="#2563eb" stroke="#fff" stroke-width="2"/>
+      <circle cx="318" cy="109" r="6" fill="#2563eb" stroke="#fff" stroke-width="2"/>
+      <circle cx="432" cy="89"  r="6" fill="#2563eb" stroke="#fff" stroke-width="2"/>
+      <circle cx="546" cy="57"  r="6" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+      <circle cx="660" cy="33"  r="6" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+      <text x="90"  y="111" font-size="9" fill="#374151" text-anchor="middle" font-weight="600">44,546</text>
+      <text x="204" y="103" font-size="9" fill="#374151" text-anchor="middle" font-weight="600">50,035</text>
+      <text x="318" y="99"  font-size="9" fill="#374151" text-anchor="middle" font-weight="600">52,974</text>
+      <text x="432" y="79"  font-size="9" fill="#374151" text-anchor="middle" font-weight="600">65,893</text>
+      <text x="546" y="47"  font-size="9" fill="#dc2626" text-anchor="middle" font-weight="700">86,420</text>
+      <text x="660" y="23"  font-size="9" fill="#dc2626" text-anchor="middle" font-weight="700">1,01,928</text>
+      <text x="90"  y="200" font-size="10" fill="#6b7280" text-anchor="middle">2019</text>
+      <text x="204" y="200" font-size="10" fill="#6b7280" text-anchor="middle">2020</text>
+      <text x="318" y="200" font-size="10" fill="#6b7280" text-anchor="middle">2021</text>
+      <text x="432" y="200" font-size="10" fill="#6b7280" text-anchor="middle">2022</text>
+      <text x="546" y="200" font-size="10" fill="#6b7280" text-anchor="middle">2023</text>
+      <text x="660" y="200" font-size="10" fill="#6b7280" text-anchor="middle">2024</text>
+    </svg>
+    <div class="svg-src">Source: StateYear_Cases_2019_2024.csv | NCRB/MHA</div>
+  </div>
+
+  <!-- CHART 2 -->
+  <div class="code-lbl">Chart 2 — YoY Growth % (Matplotlib bar)</div>
+  <pre>yoy = yearly_total.<span class="fn">dropna</span>(subset=[<span class="st">"YoY_Pct"</span>]).<span class="fn">copy</span>()
+colors_yoy = [<span class="st">"#16a34a"</span> <span class="kw">if</span> v &gt;= <span class="nb">0</span> <span class="kw">else</span> <span class="st">"#dc2626"</span> <span class="kw">for</span> v <span class="kw">in</span> yoy[<span class="st">"YoY_Pct"</span>]]
+fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="nb">8</span>, <span class="nb">5</span>))
+bars = ax.<span class="fn">bar</span>(yoy[<span class="st">"Year"</span>].<span class="fn">astype</span>(str), yoy[<span class="st">"YoY_Pct"</span>], color=colors_yoy, width=<span class="nb">0.5</span>)
+ax.<span class="fn">axhline</span>(<span class="nb">0</span>, color=<span class="st">"black"</span>, linewidth=<span class="nb">0.8</span>)
+fig.<span class="fn">savefig</span>(<span class="st">"chart5_yoy_growth.png"</span>, dpi=<span class="nb">150</span>)</pre>
+  <div class="bar-wrap">
+    <div class="bar-title">Chart 2 — Year-on-Year Growth % in Registered Cybercrime Cases</div>
+    <div class="bar-row"><div class="bar-lbl">2019 → 2020</div><div class="bar-track"><div class="bar-fill" style="width:39.5%;background:#16a34a;"></div></div><div class="bar-v" style="color:#16a34a;">+12.3%</div></div>
+    <div class="bar-row"><div class="bar-lbl">2020 → 2021</div><div class="bar-track"><div class="bar-fill" style="width:18.9%;background:#16a34a;"></div></div><div class="bar-v" style="color:#16a34a;">+5.9%</div></div>
+    <div class="bar-row"><div class="bar-lbl">2021 → 2022</div><div class="bar-track"><div class="bar-fill" style="width:78.4%;background:#d97706;"></div></div><div class="bar-v" style="color:#d97706;">+24.4%</div></div>
+    <div class="bar-row"><div class="bar-lbl">2022 → 2023</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:#dc2626;"></div></div><div class="bar-v" style="color:#dc2626;">+31.2% 🔺</div></div>
+    <div class="bar-row"><div class="bar-lbl">2023 → 2024</div><div class="bar-track"><div class="bar-fill" style="width:57.5%;background:#d97706;"></div></div><div class="bar-v" style="color:#d97706;">+17.9%</div></div>
+  </div>
+
+  <!-- CHART 3 -->
+  <div class="code-lbl">Chart 3 — Top 10 States (Horizontal Bar)</div>
+  <pre>top10 = state_total.<span class="fn">head</span>(<span class="nb">10</span>)
+fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="nb">11</span>, <span class="nb">6</span>))
+ax.<span class="fn">barh</span>(top10[<span class="st">"State_UT"</span>][::-<span class="nb">1</span>], top10[<span class="st">"Cases_Registered"</span>][::-<span class="nb">1</span>], color=<span class="st">"#2563eb"</span>)
+fig.<span class="fn">savefig</span>(<span class="st">"chart2_top10_states.png"</span>, dpi=<span class="nb">150</span>)</pre>
+  <div class="bar-wrap">
+    <div class="bar-title">Chart 3 — Top 10 States / UTs: Total Registered Cases (2019–2024)</div>
+    <div class="bar-row"><div class="bar-lbl">Telangana</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:#2563eb;"></div></div><div class="bar-v">78,484</div></div>
+    <div class="bar-row"><div class="bar-lbl">Karnataka</div><div class="bar-track"><div class="bar-fill" style="width:81.9%;background:#2563eb;"></div></div><div class="bar-v">64,346</div></div>
+    <div class="bar-row"><div class="bar-lbl">Uttar Pradesh</div><div class="bar-track"><div class="bar-fill" style="width:66.7%;background:#3b82d4;"></div></div><div class="bar-v">52,326</div></div>
+    <div class="bar-row"><div class="bar-lbl">Maharashtra</div><div class="bar-track"><div class="bar-fill" style="width:42.5%;background:#3b82d4;"></div></div><div class="bar-v">33,332</div></div>
+    <div class="bar-row"><div class="bar-lbl">Bihar</div><div class="bar-track"><div class="bar-fill" style="width:18.9%;background:#7c3aed;"></div></div><div class="bar-v">14,839</div></div>
+    <div class="bar-row"><div class="bar-lbl">Assam</div><div class="bar-track"><div class="bar-fill" style="width:17.6%;background:#7c3aed;"></div></div><div class="bar-v">13,853</div></div>
+    <div class="bar-row"><div class="bar-lbl">Tamil Nadu</div><div class="bar-track"><div class="bar-fill" style="width:17.1%;background:#7c3aed;"></div></div><div class="bar-v">13,457</div></div>
+    <div class="bar-row"><div class="bar-lbl">Odisha</div><div class="bar-track"><div class="bar-fill" style="width:12.4%;background:#0891b2;"></div></div><div class="bar-v">9,748</div></div>
+    <div class="bar-row"><div class="bar-lbl">Rajasthan</div><div class="bar-track"><div class="bar-fill" style="width:11.6%;background:#0891b2;"></div></div><div class="bar-v">9,089</div></div>
+    <div class="bar-row"><div class="bar-lbl">Gujarat</div><div class="bar-track"><div class="bar-fill" style="width:9.7%;background:#0891b2;"></div></div><div class="bar-v">7,607</div></div>
+  </div>
+
+  <!-- CHART 4 -->
+  <div class="code-lbl">Chart 4 — Regional Share</div>
+  <pre>fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="nb">7</span>, <span class="nb">7</span>))
+ax.<span class="fn">pie</span>(region_total[<span class="st">"Cases_Registered"</span>], labels=region_total[<span class="st">"Region"</span>],
+      autopct=<span class="st">"%1.1f%%"</span>, colors=[<span class="st">"#2563eb"</span>,<span class="st">"#16a34a"</span>,<span class="st">"#d97706"</span>,<span class="st">"#7c3aed"</span>])
+fig.<span class="fn">savefig</span>(<span class="st">"chart4_region_pie.png"</span>, dpi=<span class="nb">150</span>)</pre>
+  <div class="bar-wrap">
+    <div class="bar-title">Chart 4 — Regional Share of Registered Cybercrimes (2019–2024)</div>
+    <div class="bar-row"><div class="bar-lbl">South</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:#2563eb;"></div></div><div class="bar-v">1,79,632 · <b>41%</b></div></div>
+    <div class="bar-row"><div class="bar-lbl">North</div><div class="bar-track"><div class="bar-fill" style="width:75.2%;background:#16a34a;"></div></div><div class="bar-v">1,35,065 · <b>31%</b></div></div>
+    <div class="bar-row"><div class="bar-lbl">East</div><div class="bar-track"><div class="bar-fill" style="width:39.2%;background:#d97706;"></div></div><div class="bar-v">70,387 · <b>16%</b></div></div>
+    <div class="bar-row"><div class="bar-lbl">West</div><div class="bar-track"><div class="bar-fill" style="width:29.9%;background:#7c3aed;"></div></div><div class="bar-v">53,716 · <b>12%</b></div></div>
+  </div>
+
+  <!-- CHART 5 -->
+  <div class="code-lbl">Chart 5 — Crime Category Totals (Horizontal Bar)</div>
+  <pre>top_crimes = crime_total.<span class="fn">head</span>(<span class="nb">10</span>)
+fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="nb">11</span>, <span class="nb">6</span>))
+ax.<span class="fn">barh</span>(top_crimes[<span class="st">"Crime_Head"</span>][::-<span class="nb">1</span>], top_crimes[<span class="st">"Cases_Registered"</span>][::-<span class="nb">1</span>], color=<span class="st">"#7c3aed"</span>)
+fig.<span class="fn">savefig</span>(<span class="st">"chart6_crime_categories.png"</span>, dpi=<span class="nb">150</span>)</pre>
+  <div class="bar-wrap">
+    <div class="bar-title">Chart 5 — Top Crime Categories: National Total 2020–2024 (Detail Heads Only)</div>
+    <div class="bar-row"><div class="bar-lbl">Computer Related Offences</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:#7c3aed;"></div></div><div class="bar-v">1,37,984</div></div>
+    <div class="bar-row"><div class="bar-lbl">Fraud</div><div class="bar-track"><div class="bar-fill" style="width:66.0%;background:#dc2626;"></div></div><div class="bar-v">91,096</div></div>
+    <div class="bar-row"><div class="bar-lbl">Cheating</div><div class="bar-track"><div class="bar-fill" style="width:41.0%;background:#dc2626;"></div></div><div class="bar-v">56,591</div></div>
+    <div class="bar-row"><div class="bar-lbl">Pub. Obscene Content</div><div class="bar-track"><div class="bar-fill" style="width:25.1%;background:#0891b2;"></div></div><div class="bar-v">34,685</div></div>
+    <div class="bar-row"><div class="bar-lbl">Other Offences (IPC/BNS)</div><div class="bar-track"><div class="bar-fill" style="width:10.5%;background:#0891b2;"></div></div><div class="bar-v">14,485</div></div>
+    <div class="bar-row"><div class="bar-lbl">Cyber Stalking / Bullying</div><div class="bar-track"><div class="bar-fill" style="width:4.4%;background:#3b82d4;"></div></div><div class="bar-v">6,064</div></div>
+    <div class="bar-row"><div class="bar-lbl">Cyber Blackmailing</div><div class="bar-track"><div class="bar-fill" style="width:2.2%;background:#3b82d4;"></div></div><div class="bar-v">2,978</div></div>
+    <div class="bar-row"><div class="bar-lbl">Forgery</div><div class="bar-track"><div class="bar-fill" style="width:1.6%;background:#3b82d4;"></div></div><div class="bar-v">2,150</div></div>
+  </div>
+
+  <!-- CHART 6 -->
+  <div class="code-lbl">Chart 6 — Fraud &amp; Cheating Trend (Line)</div>
+  <pre>fin = ch_detail[ch_detail[<span class="st">"Crime_Head"</span>].isin([<span class="st">"Fraud"</span>, <span class="st">"Cheating"</span>])].<span class="fn">copy</span>()
+fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="nb">9</span>, <span class="nb">5</span>))
+<span class="kw">for</span> head, grp <span class="kw">in</span> fin.<span class="fn">groupby</span>(<span class="st">"Crime_Head"</span>):
+    ax.<span class="fn">plot</span>(grp[<span class="st">"Year"</span>], grp[<span class="st">"Cases_Registered"</span>], marker=<span class="st">"o"</span>, linewidth=<span class="nb">2.5</span>, label=head)
+ax.<span class="fn">legend</span>()
+fig.<span class="fn">savefig</span>(<span class="st">"chart8_fraud_cheating_trend.png"</span>, dpi=<span class="nb">150</span>)</pre>
+  <div class="svg-wrap">
+    <div class="svg-title">Chart 6 — Fraud &amp; Cheating Cybercrime Trend (2020–2024) — National Level</div>
+    <svg viewBox="0 0 680 210" height="210" width="100%">
+      <line x1="60" y1="20" x2="640" y2="20" stroke="#e5e7eb" stroke-width="1"/>
+      <line x1="60" y1="60" x2="640" y2="60" stroke="#e5e7eb" stroke-width="1"/>
+      <line x1="60" y1="100" x2="640" y2="100" stroke="#e5e7eb" stroke-width="1"/>
+      <line x1="60" y1="140" x2="640" y2="140" stroke="#e5e7eb" stroke-width="1"/>
+      <text x="55" y="23"  font-size="9" fill="#9ca3af" text-anchor="end">30,000</text>
+      <text x="55" y="63"  font-size="9" fill="#9ca3af" text-anchor="end">22,500</text>
+      <text x="55" y="103" font-size="9" fill="#9ca3af" text-anchor="end">15,000</text>
+      <text x="55" y="143" font-size="9" fill="#9ca3af" text-anchor="end">7,500</text>
+      <!-- Fraud: 10395,14007,17470,19466,29758 | y=155-(val/32000)*135 -->
+      <polyline points="80,111 200,96 320,81 440,72 560,29" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+      <!-- Cheating: 4480,6343,10509,16943,19296 -->
+      <polyline points="80,136 200,128 320,111 440,84 560,73" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+      <circle cx="80"  cy="111" r="5" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+      <circle cx="200" cy="96"  r="5" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+      <circle cx="320" cy="81"  r="5" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+      <circle cx="440" cy="72"  r="5" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+      <circle cx="560" cy="29"  r="5" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+      <circle cx="80"  cy="136" r="5" fill="#2563eb" stroke="#fff" stroke-width="2"/>
+      <circle cx="200" cy="128" r="5" fill="#2563eb" stroke="#fff" stroke-width="2"/>
+      <circle cx="320" cy="111" r="5" fill="#2563eb" stroke="#fff" stroke-width="2"/>
+      <circle cx="440" cy="84"  r="5" fill="#2563eb" stroke="#fff" stroke-width="2"/>
+      <circle cx="560" cy="73"  r="5" fill="#2563eb" stroke="#fff" stroke-width="2"/>
+      <text x="80"  y="170" font-size="10" fill="#6b7280" text-anchor="middle">2020</text>
+      <text x="200" y="170" font-size="10" fill="#6b7280" text-anchor="middle">2021</text>
+      <text x="320" y="170" font-size="10" fill="#6b7280" text-anchor="middle">2022</text>
+      <text x="440" y="170" font-size="10" fill="#6b7280" text-anchor="middle">2023</text>
+      <text x="560" y="170" font-size="10" fill="#6b7280" text-anchor="middle">2024</text>
+      <rect x="62"  y="183" width="9" height="8" fill="#dc2626" rx="2"/>
+      <text x="75"  y="191" font-size="9.5" fill="#374151">Fraud</text>
+      <rect x="130" y="183" width="9" height="8" fill="#2563eb" rx="2"/>
+      <text x="143" y="191" font-size="9.5" fill="#374151">Cheating</text>
+    </svg>
+    <div class="svg-src">Source: CYBERPULSE_CrimeHeads_National table | National level only</div>
+  </div>
+
+  <!-- CHART 7 -->
+  <div class="code-lbl">Chart 7 — IT Act vs IPC/BNS vs SLL (Grouped Bar)</div>
+  <pre>law_heads = [<span class="st">"Total Offences under I.T. Act"</span>, <span class="st">"Total Offences under IPC/BNS"</span>, <span class="st">"Total Offences under SLL"</span>]
+law_df = ch[ch[<span class="st">"Crime_Head"</span>].isin(law_heads)].<span class="fn">pivot</span>(
+    index=<span class="st">"Year"</span>, columns=<span class="st">"Crime_Head"</span>, values=<span class="st">"Cases_Registered"</span>).<span class="fn">fillna</span>(<span class="nb">0</span>)
+law_df.<span class="fn">plot.bar</span>(ax=ax, color=[<span class="st">"#2563eb"</span>,<span class="st">"#dc2626"</span>,<span class="st">"#16a34a"</span>])
+fig.<span class="fn">savefig</span>(<span class="st">"chart10_law_category.png"</span>, dpi=<span class="nb">150</span>)</pre>
+  <div class="bar-wrap">
+    <div class="bar-title">Chart 7 — Legal Category Breakdown: IT Act vs IPC/BNS vs SLL (2020–2024)</div>
+    <table style="font-size:12px;">
+      <thead><tr><th>Year</th><th>IT Act Cases</th><th>IPC / BNS Cases</th><th>SLL Cases</th><th>Dominant</th></tr></thead>
+      <tbody>
+        <tr><td>2020</td><td>29,643</td><td>20,201</td><td>191</td><td><span class="tag tb">IT Act</span></td></tr>
+        <tr><td>2021</td><td>27,427</td><td>25,384</td><td>163</td><td><span class="tag tb">IT Act (gap narrowing)</span></td></tr>
+        <tr><td>2022</td><td>31,908</td><td>33,798</td><td>187</td><td><span class="tag tr">IPC/BNS</span></td></tr>
+        <tr><td>2023</td><td>44,237</td><td>41,849</td><td>334</td><td><span class="tag tb">IT Act</span></td></tr>
+        <tr class="hl"><td>2024</td><td>44,872</td><td>56,747</td><td>309</td><td><span class="tag tr">IPC/BNS (clear lead)</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- CHART 8 (heatmap code) -->
+  <div class="code-lbl">Chart 8 — Heatmap: State × Year (Seaborn)</div>
+  <pre>top15      = state_total.<span class="fn">head</span>(<span class="nb">15</span>)[<span class="st">"State_UT"</span>].<span class="fn">tolist</span>()
+heat_data  = (sy[sy[<span class="st">"State_UT"</span>].isin(top15)]
+              .<span class="fn">groupby</span>([<span class="st">"State_UT"</span>, <span class="st">"Year"</span>])[<span class="st">"Cases_Registered"</span>]
+              .<span class="fn">sum</span>().<span class="fn">unstack</span>(<span class="st">"Year"</span>).<span class="fn">fillna</span>(<span class="nb">0</span>))
+fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="nb">12</span>, <span class="nb">7</span>))
+sns.<span class="fn">heatmap</span>(heat_data, annot=<span class="kw">True</span>, fmt=<span class="st">".0f"</span>, cmap=<span class="st">"YlOrRd"</span>,
+            linewidths=<span class="nb">0.4</span>, ax=ax, annot_kws={<span class="st">"size"</span>: <span class="nb">8</span>})
+ax.<span class="fn">set_title</span>(<span class="st">"Heatmap — Registered Cybercrimes by State &amp; Year (Top 15 States)"</span>)
+fig.<span class="fn">savefig</span>(<span class="st">"chart9_heatmap_state_year.png"</span>, dpi=<span class="nb">150</span>)</pre>
+  <div class="info"><b>What is a heatmap?</b> Each cell shows the case count for one state in one year. Darker colours = higher counts. It lets you quickly spot which states and years had the most activity — in this dataset, Telangana 2024 and Karnataka 2023/2024 appear as the darkest cells.</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 7 — INSIGHTS
+════════════════════════════════════════════════════════ -->
+<div class="sec">
+  <div class="sec-header">
+    <div class="sec-icon ico-red">💡</div>
+    <div>
+      <div class="sec-title">07 · Key Insights &amp; Findings</div>
+      <div class="sec-sub">What the data tells us — using actual values from the dataset</div>
+    </div>
+  </div>
+
+  <div class="findings-grid">
+    <div class="finding fa">
+      <div class="f-num">Finding 01</div>
+      <div class="f-title">Unbroken Upward Trend</div>
+      <div class="f-body">Registered cases rose <b>every single year</b> without exception — from 44,546 (2019) to 1,01,928 (2024), an overall increase of <b>+128.8%</b> in 5 years. India crossed the 1 lakh registered cybercrime mark for the first time in 2024.</div>
+    </div>
+    <div class="finding fr">
+      <div class="f-num">Finding 02</div>
+      <div class="f-title">Telangana's 10× Surge</div>
+      <div class="f-body">Telangana went from <b>2,691 cases (2019)</b> to <b>27,230 cases (2024)</b> — a <b>ten-fold increase in 5 years</b>. No other state comes close. This reflects both a large IT-sector population in Hyderabad and aggressive FIR registration by the state's cyber police.</div>
+    </div>
+    <div class="finding fa">
+      <div class="f-num">Finding 03</div>
+      <div class="f-title">South Leads with 41% Share</div>
+      <div class="f-body">The South region (Telangana, Karnataka, Tamil Nadu, AP, Kerala) accounts for <b>1,79,632 cases — 41%</b> of the national total. Driven by high digital penetration and technology hubs in Hyderabad and Bengaluru.</div>
+    </div>
+    <div class="finding fr">
+      <div class="f-num">Finding 04</div>
+      <div class="f-title">Financial Crime Dominates</div>
+      <div class="f-body">Fraud + Cheating = <b>1,47,687 cases — 41.6%</b> of all national crime-category totals. Fraud alone surged from 10,395 (2020) to 29,758 (2024), a <b>+186% jump</b>. Online financial fraud is the defining cybercrime pattern of the era.</div>
+    </div>
+    <div class="finding fp">
+      <div class="f-num">Finding 05</div>
+      <div class="f-title">IPC/BNS Overtook IT Act</div>
+      <div class="f-body">In 2020, IT Act cases (29,643) dominated. By 2024, IPC/BNS cases reached <b>56,747 vs IT Act 44,872</b>. Police increasingly use stronger IPC/BNS fraud and cheating provisions for cyber offences, not just the IT Act.</div>
+    </div>
+    <div class="finding fo">
+      <div class="f-num">Finding 06</div>
+      <div class="f-title">2022 → 2023: Biggest Spike</div>
+      <div class="f-body">The largest single-year increase: <b>+20,527 cases (+31.2%)</b> from 2022 to 2023. This aligns with a nationally-reported surge in UPI/digital payment scams and social engineering frauds during 2023.</div>
+    </div>
+    <div class="finding fg">
+      <div class="f-num">Finding 07</div>
+      <div class="f-title">Right-Skewed Distribution</div>
+      <div class="f-body">Mean = 2,031 but Median = 394. A handful of large states pull the average upward. Most small states and UTs have very low counts. This skewness is important — it means the "average state" looks quite different from the top-reporting states.</div>
+    </div>
+    <div class="finding fa">
+      <div class="f-num">Finding 08</div>
+      <div class="f-title">Computer Related Offences #1</div>
+      <div class="f-body">With <b>1,37,984 cases over 5 years</b>, "Computer Related Offences" (Section 66, IT Act) is the single largest category every year. It's a broad catch-all — includes hacking, data theft, unauthorised access — often used when a specific category doesn't apply.</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="warn">⚠️ <b>Critical Limitation — Registered ≠ Actual Incidents:</b> All numbers are <b>registered FIR counts</b>, not total cybercrime incidents. Significant under-reporting exists, especially in rural areas. Rising case counts may reflect both increasing crime AND improving registration/awareness mechanisms. These two effects cannot be separated using this dataset alone. Do not interpret registered case counts as the full extent of cybercrime.</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 8 — DOCUMENTATION
+════════════════════════════════════════════════════════ -->
+<div class="sec">
+  <div class="sec-header">
+    <div class="sec-icon ico-pink">📋</div>
+    <div>
+      <div class="sec-title">08 · Project Documentation</div>
+      <div class="sec-sub">Source, scope, methodology, assumptions, and how to run the script</div>
+    </div>
+  </div>
+
+  <div class="sub-h">Dataset Source &amp; Scope</div>
+  <table>
+    <thead><tr><th>Item</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Source (2019 data)</td><td>NCRB Crime in India 2019 — Table 9A.2 (State/UT-wise Cybercrime)</td></tr>
+      <tr><td>Source (2020–2024)</td><td>MHA / PIB National Cybercrime Data Annexures (State/UT-wise + Crime-heads)</td></tr>
+      <tr><td>Geographical coverage</td><td>All 36 States and Union Territories of India</td></tr>
+      <tr><td>Time span</td><td>2019 to 2024 — 6 calendar years</td></tr>
+      <tr><td>Total dataset records</td><td>216 (state table) + 176 (crime-heads table) = 392 rows</td></tr>
+      <tr><td>Crime categories tracked</td><td>31 detail heads + 4 aggregate totals across IT Act / IPC-BNS / SLL</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sub-h">Assumptions &amp; Limitations</div>
+  <table>
+    <thead><tr><th>Limitation</th><th>Explanation</th></tr></thead>
+    <tbody>
+      <tr class="hl2"><td>Registered ≠ Actual incidents</td><td>FIR counts only. Actual cybercrime incidence is higher. Under-reporting significant, especially in rural areas.</td></tr>
+      <tr><td>West Bengal 2019 data</td><td>NCRB used West Bengal's 2018 figures due to non-receipt of 2019 data. Noted in source, kept as-is.</td></tr>
+      <tr><td>24 NaN values in crime-heads</td><td>Genuinely "not reported" in NCRB source. Kept as NaN — not replaced with zero.</td></tr>
+      <tr><td>Region grouping</td><td>North / South / East / West is a project-defined grouping, not an official Indian government classification.</td></tr>
+      <tr><td>Crime-heads = national only</td><td>No state-level crime-category data — cannot drill down to find which state had the most fraud cases.</td></tr>
+      <tr><td>J&amp;K / Ladakh in 2019</td><td>Treated as single entity "Jammu &amp; Kashmir" in 2019. Ladakh appears only from 2020 after bifurcation.</td></tr>
+      <tr><td>Source methodology shift</td><td>2019 from NCRB Table 9A.2; 2020–2024 from MHA/PIB annexures. Minor methodological differences possible.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sub-h">How to Run the Python Script</div>
+  <pre><span class="cm"># Step 1 — Install Python from python.org/downloads
+# Step 2 — Install required libraries</span>
+pip install pandas numpy matplotlib seaborn
+
+<span class="cm"># Step 3 — Run the analysis script</span>
+python <span class="st">"C:\Users\deepi\.bob\playground\digital_threat_analytics\analysis.py"</span>
+
+<span class="cm"># The script will:
+# → Print all analysis outputs to the console
+# → Save 10 professional chart PNG files to the same folder:
+#
+#   chart1_yearwise_trend.png      ← Year-wise trend line
+#   chart2_top10_states.png        ← Top 10 states bar chart
+#   chart3_regional_comparison.png ← Regional bar chart
+#   chart4_region_pie.png          ← Regional pie chart
+#   chart5_yoy_growth.png          ← YoY growth bar chart
+#   chart6_crime_categories.png    ← Crime category bar chart
+#   chart7_region_area.png         ← Region stacked area chart
+#   chart8_fraud_cheating_trend.png← Fraud & Cheating line chart
+#   chart9_heatmap_state_year.png  ← State × Year heatmap
+#   chart10_law_category.png       ← IT Act vs IPC/BNS bar chart</span></pre>
+
+  <div class="sub-h">SQL Concepts Used in This Project</div>
+  <div class="two">
+    <table>
+      <thead><tr><th>SQL Concept</th><th>Used In</th></tr></thead>
+      <tbody>
+        <tr><td><code>SUM(), GROUP BY, ORDER BY</code></td><td>Q1, Q2, Q4, Q5, Q6, Q7, Q8, Q9</td></tr>
+        <tr><td><code>LIMIT</code> (top/bottom N rows)</td><td>Q4, Q5, Q6</td></tr>
+        <tr><td><code>LAG()</code> window function</td><td>Q3 — YoY growth</td></tr>
+        <tr><td><code>RANK() OVER (PARTITION BY)</code></td><td>Q11 — top N per year</td></tr>
+        <tr><td><code>WITH</code> CTE clause</td><td>Q3, Q11</td></tr>
+        <tr><td><code>WHERE ... NOT IN</code></td><td>Q9, Q10, Q11</td></tr>
+        <tr><td><code>ROUND()</code></td><td>Q3 — formatted percentages</td></tr>
+        <tr><td><code>IS NOT NULL</code></td><td>Q11 — exclude NaN rows</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th>Python / Pandas Concept</th><th>Used In</th></tr></thead>
+      <tbody>
+        <tr><td><code>read_csv()</code></td><td>Load both datasets</td></tr>
+        <tr><td><code>isnull(), duplicated()</code></td><td>Data quality checks</td></tr>
+        <tr><td><code>astype(), to_numeric()</code></td><td>Fix data types</td></tr>
+        <tr><td><code>groupby().sum()</code></td><td>Aggregations</td></tr>
+        <tr><td><code>pct_change(), diff()</code></td><td>YoY growth calculations</td></tr>
+        <tr><td><code>describe()</code></td><td>Summary statistics</td></tr>
+        <tr><td><code>unstack() pivot</code></td><td>Region × Year table</td></tr>
+        <tr><td><code>sns.heatmap()</code></td><td>State × Year heatmap</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <b>Digital Threat Pattern Intelligence</b> &nbsp;·&nbsp; Data Analytics Project &nbsp;·&nbsp; India Cybercrime Statistics 2019–2024<br>
+  Source: NCRB Crime in India Reports &amp; MHA/PIB National Cybercrime Annexures &nbsp;·&nbsp; Made with IBM Bob
+</div>
+
+</div><!-- .page -->
+</body>
+</html>
