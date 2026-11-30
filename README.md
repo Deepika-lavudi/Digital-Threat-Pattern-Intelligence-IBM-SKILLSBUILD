@@ -1,4 +1,3 @@
-# Digital-Threat-Pattern-Intelligence-.-IBM_SKILLS_BUILD
 # Digital Threat Pattern Intelligence
 ### Data Analytics of Registered Cybercrime Cases in India (2019–2024)
 
