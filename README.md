@@ -60,12 +60,16 @@ The project uses **secondary data** collected from official NCRB publications an
 
 The datasets used in this project were compiled from official government publications and data releases.
 
+## 📚 Data Sources & References
+
 ### National Crime Records Bureau (NCRB)
 
 - [NCRB Crime in India 2019 – Official Tables](https://www.ncrb.mha.gov.in/crime-in-india-table-content?year=2019)
 - [NCRB Crime in India 2020 – Official Tables](https://www.ncrb.mha.gov.in/crime-in-india-table-content.html?year=2020)
 - [NCRB Crime in India 2021 – Official Tables](https://www.ncrb.mha.gov.in/crime-in-india-table-content.html?year=2021)
 - [NCRB Crime in India 2022 – Official Tables](https://www.ncrb.mha.gov.in/crime-in-india-table-content.html?year=2022)
+- [NCRB Crime in India 2023 – Official Tables](https://www.ncrb.mha.gov.in/crime-in-india-table-content.html?year=2023)
+- [NCRB Crime in India 2024 – Official Tables](https://www.ncrb.mha.gov.in/crime-in-india-table-content.html?year=2024)
 
 **Primary Source:** National Crime Records Bureau (NCRB).
 
